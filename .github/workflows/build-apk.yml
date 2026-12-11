@@ -38,7 +38,7 @@ jobs:
       - name: Extract project
         run: unzip -o ASHRAF_Transformer_Manager_Project.zip
 
-      - name: Prepare stable signing key and ASHRAF POWER launcher icon
+      - name: Prepare debug signing key and ASHRAF POWER launcher icon
         run: |
           mkdir -p "$HOME/.android"
           keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
@@ -57,9 +57,9 @@ jobs:
           (res / "mipmap-anydpi-v26/ic_launcher.xml").write_text(adaptive)
           (res / "mipmap-anydpi-v26/ic_launcher_round.xml").write_text(adaptive)
           colors = res / "values/colors.xml"
-          old = colors.read_text() if colors.exists() else '<resources>\\n</resources>\\n'
+          old = colors.read_text() if colors.exists() else '<resources>' + chr(10) + '</resources>' + chr(10)
           if "ashraf_icon_bg" not in old:
-              old = old.replace("</resources>", '    <color name="ashraf_icon_bg">#071A33</color>\\n</resources>')
+              old = old.replace("</resources>", '    <color name="ashraf_icon_bg">#071A33</color>' + chr(10) + '</resources>')
           colors.write_text(old)
           manifests = list(Path("ashraf_project/app/src/main").glob("**/AndroidManifest.xml"))
           if not manifests:
@@ -77,7 +77,7 @@ jobs:
               end = source.find(">", source.find("<application"))
               source = source[:end] + ' android:roundIcon="@mipmap/ic_launcher_round"' + source[end:]
           manifest.write_text(source)
-          print("Launcher icon and persistent debug signing key configured.")
+          print("ASHRAF POWER launcher icon configured.")
           PY
 
       - name: Set unique ASHRAF POWER package ID
