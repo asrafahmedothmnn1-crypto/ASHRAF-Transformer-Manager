@@ -38,6 +38,29 @@ jobs:
       - name: Extract project
         run: unzip -o ASHRAF_Transformer_Manager_Project.zip
 
+      - name: Set unique ASHRAF POWER package ID
+        working-directory: ashraf_project
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          target = 'com.ashraf.power.v2'
+          files = list(Path('app').glob('build.gradle')) + list(Path('app').glob('build.gradle.kts'))
+          if not files:
+              raise SystemExit('App Gradle file not found')
+          p = files[0]
+          s = p.read_text()
+          pattern = r'applicationId\\s+["\\'][^"\\']+["\\']'
+          if re.search(pattern, s):
+              s = re.sub(pattern, 'applicationId "' + target + '"', s, count=1)
+          else:
+              s, n = re.subn(r'(defaultConfig\\s*\\{)', r'\\1\\n        applicationId "' + target + '"', s, count=1)
+              if not n:
+                  raise SystemExit('Could not locate defaultConfig in app Gradle file')
+          p.write_text(s)
+          print('Configured applicationId:', target)
+          PY
+
       - name: Install ASHRAF POWER app interface
         run: cp ASHRAF_POWER/index.html ashraf_project/app/src/main/assets/index.html
 
