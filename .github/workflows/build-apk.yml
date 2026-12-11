@@ -114,6 +114,19 @@ jobs:
       - name: Install ASHRAF POWER app interface
         run: cp ASHRAF_POWER/index.html ashraf_project/app/src/main/assets/index.html
 
+      - name: Validate ASHRAF POWER JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("ASHRAF_POWER/index.html").read_text()
+          start = html.rfind("<script>")
+          end = html.rfind("</script>")
+          if start < 0 or end <= start:
+              raise SystemExit("Application script block not found")
+          Path("/tmp/ashraf-power-check.js").write_text(html[start + 8:end])
+          PY
+          node --check /tmp/ashraf-power-check.js
+
       - name: Build APK
         working-directory: ashraf_project
         run: gradle assembleDebug
