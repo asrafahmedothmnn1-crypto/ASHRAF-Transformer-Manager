@@ -119,7 +119,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           html = Path("ASHRAF_POWER/index.html").read_text()
-          start = html.rfind("<script>")
+          start = html.find("<script>")
           end = html.rfind("</script>")
           if start < 0 or end <= start:
               raise SystemExit("Application script block not found")
