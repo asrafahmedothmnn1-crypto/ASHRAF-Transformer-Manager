@@ -6,6 +6,7 @@ on:
     paths:
       - 'ASHRAF_Transformer_Manager_Project.zip'
       - 'ASHRAF_POWER/index.html'
+      - 'android-debug.keystore'
       - '.github/workflows/build-apk.yml'
 
 permissions:
