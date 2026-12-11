@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'ASHRAF_Transformer_Manager_Project.zip'
+      - 'ASHRAF_POWER/index.html'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -37,6 +38,9 @@ jobs:
       - name: Extract project
         run: unzip -o ASHRAF_Transformer_Manager_Project.zip
 
+      - name: Install ASHRAF POWER app interface
+        run: cp ASHRAF_POWER/index.html ashraf_project/app/src/main/assets/index.html
+
       - name: Build APK
         working-directory: ashraf_project
         run: gradle assembleDebug
@@ -44,6 +48,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ASHRAF-Transformer-Manager-APK
+          name: ASHRAF-POWER-Final-APK
           path: ashraf_project/app/build/outputs/apk/debug/app-debug.apk
           
