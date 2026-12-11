@@ -38,12 +38,54 @@ jobs:
       - name: Extract project
         run: unzip -o ASHRAF_Transformer_Manager_Project.zip
 
+      - name: Prepare stable signing key and ASHRAF POWER launcher icon
+        run: |
+          mkdir -p "$HOME/.android"
+          cp android-debug.keystore "$HOME/.android/debug.keystore"
+          python3 - <<'PY'
+          from pathlib import Path
+          res = Path("ashraf_project/app/src/main/res")
+          (res / "mipmap-anydpi").mkdir(parents=True, exist_ok=True)
+          (res / "mipmap-anydpi-v26").mkdir(parents=True, exist_ok=True)
+          (res / "drawable").mkdir(parents=True, exist_ok=True)
+          (res / "values").mkdir(parents=True, exist_ok=True)
+          vector = """<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#FFFFFFFF" android:pathData="M61,13 L29,57 L50,57 L45,96 L81,43 L59,43 Z"/><path android:strokeColor="#FFBDF8FF" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M18,82 L32,82 M76,25 L90,25 M78,88 L91,88"/></vector>"""
+          (res / "drawable/ic_ashraf_foreground.xml").write_text(vector)
+          (res / "mipmap-anydpi/ic_launcher.xml").write_text(vector)
+          (res / "mipmap-anydpi/ic_launcher_round.xml").write_text(vector)
+          adaptive = """<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ashraf_icon_bg"/><foreground android:drawable="@drawable/ic_ashraf_foreground"/></adaptive-icon>"""
+          (res / "mipmap-anydpi-v26/ic_launcher.xml").write_text(adaptive)
+          (res / "mipmap-anydpi-v26/ic_launcher_round.xml").write_text(adaptive)
+          colors = res / "values/colors.xml"
+          old = colors.read_text() if colors.exists() else '<resources>\\n</resources>\\n'
+          if "ashraf_icon_bg" not in old:
+              old = old.replace("</resources>", '    <color name="ashraf_icon_bg">#071A33</color>\\n</resources>')
+          colors.write_text(old)
+          manifests = list(Path("ashraf_project/app/src/main").glob("**/AndroidManifest.xml"))
+          if not manifests:
+              raise SystemExit("AndroidManifest.xml not found")
+          manifest = manifests[0]
+          source = manifest.read_text()
+          start = source.find("<application")
+          end = source.find(">", start)
+          if start < 0 or end < 0:
+              raise SystemExit("application tag not found")
+          tag = source[start:end]
+          if "android:icon=" not in tag:
+              source = source[:end] + ' android:icon="@mipmap/ic_launcher"' + source[end:]
+          if "android:roundIcon=" not in tag:
+              end = source.find(">", source.find("<application"))
+              source = source[:end] + ' android:roundIcon="@mipmap/ic_launcher_round"' + source[end:]
+          manifest.write_text(source)
+          print("Launcher icon and persistent debug signing key configured.")
+          PY
+
       - name: Set unique ASHRAF POWER package ID
         working-directory: ashraf_project
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          target = "com.ashraf.power.v2"
+          target = "com.ashraf.power.v3"
           candidates = [Path("app/build.gradle"), Path("app/build.gradle.kts")]
           p = next((x for x in candidates if x.exists()), None)
           if p is None:
