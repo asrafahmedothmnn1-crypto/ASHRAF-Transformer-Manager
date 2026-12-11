@@ -155,7 +155,7 @@ function printManufacturingOrder(id){
  <table class="table"><tr><th>نوع المحول / الجهد</th><td>${esc(p.v)}</td></tr><tr><th>السعة</th><td>${esc(p.c)}</td></tr><tr><th>الكمية المطلوبة</th><td>${esc(o.q)} وحدة</td></tr><tr><th>مرجع الأمر / العرض</th><td>${esc(o.ref)}</td></tr><tr><th>تاريخ التسليم المتوقع</th><td>${esc(due)}</td></tr></table>
  <div><b>ملاحظات ومواصفات إضافية:</b><div class="note">${esc(o.note)}</div></div>
  <div class="sign"><div>إعداد ومتابعة<br><b>ASHRAF POWER</b></div><div>اعتماد الإدارة</div><div>الختم الرسمي</div></div><div class="foot">شركة قمة المجد للكهرباء | مستند صادر من نظام ASHRAF POWER لإدارة المحولات والتصنيع</div>
- <script>window.onload=()=>setTimeout(()=>window.print(),350)<\\/script></body></html>`);
+ <script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`);
  w.document.close();
 }
 function changeStatus(id,status){let o=data.orders.find(x=>x.id===id);if(!o)return;if(o.status==='مستلم'||o.status==='ملغي'){alert('الأمر المستلم أو الملغي مغلق ولا يمكن تغيير حالته.');renderOrders();return}if(status==='مستلم'){if(!['مكتمل','جاهز للاستلام'].includes(o.status)){alert('لا يمكن الاستلام إلا بعد اكتمال التصنيع أو جاهزية الاستلام.');renderOrders();return}if(o.receivedAt){alert('تم استلام هذا الأمر مسبقاً.');renderOrders();return}let p=data.products[o.p];p.stock+=o.q;o.receivedAt=new Date().toISOString();data.moves.push({product:label(p),delta:o.q,reason:'استلام أمر تصنيع #'+o.id,at:new Date().toISOString()})}if(status==='ملغي'&&!confirm('تأكيد إلغاء أمر التصنيع؟')){renderOrders();return}o.status=status;save()}
