@@ -43,22 +43,30 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
-          target = 'com.ashraf.power.v2'
-          files = list(Path('app').glob('build.gradle')) + list(Path('app').glob('build.gradle.kts'))
-          if not files:
-              raise SystemExit('App Gradle file not found')
-          p = files[0]
-          s = p.read_text()
-          pattern = r'applicationId\\s+["\\'][^"\\']+["\\']'
-          if re.search(pattern, s):
-              s = re.sub(pattern, 'applicationId "' + target + '"', s, count=1)
-          else:
-              s, n = re.subn(r'(defaultConfig\\s*\\{)', r'\\1\\n        applicationId "' + target + '"', s, count=1)
-              if not n:
-                  raise SystemExit('Could not locate defaultConfig in app Gradle file')
-          p.write_text(s)
-          print('Configured applicationId:', target)
+          target = "com.ashraf.power.v2"
+          candidates = [Path("app/build.gradle"), Path("app/build.gradle.kts")]
+          p = next((x for x in candidates if x.exists()), None)
+          if p is None:
+              raise SystemExit("App Gradle file not found")
+          lines = p.read_text().splitlines()
+          changed = False
+          for i, line in enumerate(lines):
+              if "applicationId" in line and "=" not in line.split("applicationId", 1)[0]:
+                  indent = line[:len(line) - len(line.lstrip())]
+                  lines[i] = indent + 'applicationId "' + target + '"'
+                  changed = True
+                  break
+          if not changed:
+              for i, line in enumerate(lines):
+                  if "defaultConfig {" in line:
+                      indent = line[:len(line) - len(line.lstrip())] + "    "
+                      lines.insert(i + 1, indent + 'applicationId "' + target + '"')
+                      changed = True
+                      break
+          if not changed:
+              raise SystemExit("Could not find defaultConfig")
+          p.write_text("\n".join(lines) + "\n")
+          print("Configured applicationId:", target)
           PY
 
       - name: Install ASHRAF POWER app interface
