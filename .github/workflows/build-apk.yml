@@ -6,7 +6,6 @@ on:
     paths:
       - 'ASHRAF_Transformer_Manager_Project.zip'
       - 'ASHRAF_POWER/index.html'
-      - 'android-debug.keystore'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -42,7 +41,7 @@ jobs:
       - name: Prepare stable signing key and ASHRAF POWER launcher icon
         run: |
           mkdir -p "$HOME/.android"
-          cp android-debug.keystore "$HOME/.android/debug.keystore"
+          keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           python3 - <<'PY'
           from pathlib import Path
           res = Path("ashraf_project/app/src/main/res")
