@@ -44,7 +44,7 @@ jobs:
 
       - name: Apply WAX Lite data safety improvements
         run: |
-          python3 scripts/patch_wax_lite.py
+          python3 ../scripts/patch_wax_lite.py
         working-directory: wax_lite_android
 
       - name: Build WAX Lite APK
