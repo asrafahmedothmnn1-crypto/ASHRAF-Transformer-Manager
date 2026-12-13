@@ -34,3 +34,5 @@ once("<b>${fmt(x.total)}</b><button class=\"danger\"",
 
 p.write_text(s, encoding="utf-8")
 print("WAX Lite safety patch applied")
+
+# Rebuild trigger: validated locally against the current APK HTML.
