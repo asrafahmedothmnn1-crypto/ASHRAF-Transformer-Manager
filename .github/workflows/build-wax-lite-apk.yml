@@ -7,6 +7,7 @@ on:
     paths:
       - 'WAX_Lite_Android_Project.zip.b64'
       - 'scripts/patch_wax_lite.py'
+      - 'scripts/patch_wax_workers.py'
       - '.github/workflows/build-wax-lite-apk.yml'
 
 permissions:
@@ -45,6 +46,7 @@ jobs:
       - name: Apply WAX Lite data safety improvements
         run: |
           python3 ../scripts/patch_wax_lite.py
+          python3 ../scripts/patch_wax_workers.py
         working-directory: wax_lite_android
 
       - name: Build WAX Lite APK
