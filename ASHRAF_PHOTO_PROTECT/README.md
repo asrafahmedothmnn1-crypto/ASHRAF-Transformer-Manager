@@ -20,3 +20,5 @@ EXIF can be removed or edited. A hash proves file integrity only when compared w
 
 
 Build pipeline trigger: Android APK build is configured in GitHub Actions.
+
+Build retry after JVM target compatibility fix.
