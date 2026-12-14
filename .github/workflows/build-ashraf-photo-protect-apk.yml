@@ -29,6 +29,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Confirm source configuration
+        run: grep -n 'jvmTarget = "17"' ASHRAF_PHOTO_PROTECT/app/build.gradle.kts
       - name: Build APK
         working-directory: ASHRAF_PHOTO_PROTECT
         run: gradle assembleDebug
