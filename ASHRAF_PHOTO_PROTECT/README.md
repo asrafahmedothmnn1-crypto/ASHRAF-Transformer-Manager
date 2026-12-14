@@ -17,3 +17,6 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`
 - The archived original is not modified.
 
 EXIF can be removed or edited. A hash proves file integrity only when compared with a previously preserved hash. A device-local timestamp is not an independent trusted timestamp. This app organizes evidence; it does not guarantee legal authorship or prove who physically took a photo.
+
+
+Build pipeline trigger: Android APK build is configured in GitHub Actions.
